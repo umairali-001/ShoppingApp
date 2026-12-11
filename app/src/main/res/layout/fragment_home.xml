@@ -392,11 +392,9 @@
 
             <LinearLayout
                 android:layout_marginHorizontal="13dp"
-                android:elevation="0.1dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:paddingVertical="5dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -423,11 +421,11 @@
 
             <androidx.recyclerview.widget.RecyclerView
                 tools1:listitem="@layout/flash_deal_adapter"
-                android:layout_marginHorizontal="10dp"
+                android:layout_marginHorizontal="8dp"
                 android:id="@+id/rv_flash_deals"
+                android:visibility="visible"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
                 android:orientation="horizontal" />
 
             <RelativeLayout
@@ -461,7 +459,6 @@
                 android:id="@+id/item_show_home_recyclerView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:paddingBottom="80dp"
                 android:nestedScrollingEnabled="false" />
 

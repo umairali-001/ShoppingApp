@@ -14,6 +14,5 @@
     <color name="nav_icon_tint">@color/white</color>
     <color name="nav_text_tint">@color/white</color>
     <color name="unselected_fragment_tint">#EDEDED</color>
-
     <color name="lighter_dark">#555556</color>
 </resources>

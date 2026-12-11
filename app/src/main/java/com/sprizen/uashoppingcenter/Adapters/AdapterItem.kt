@@ -148,7 +148,7 @@ class AdapterItem(context: Context, itemList: MutableList<PRODUCT>, var listener
             binding.addToCatBtn.setBackgroundDrawable(
                 ContextCompat.getDrawable(
                     context,
-                    R.drawable.bg_percentage
+                    R.drawable.bg_button_rectangle
                 )
             )
         }

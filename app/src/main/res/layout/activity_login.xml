@@ -192,7 +192,7 @@
             <!-- Social Media Grid Buttons (Google & Apple) -->
             <LinearLayout
                 android:backgroundTint="@color/lighter_dark"
-                android:background="@drawable/orange_button_bg"
+                android:background="@drawable/input_bg_outline"
                 android:gravity="start"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
@@ -208,9 +208,9 @@
                     android:focusable="true"
                     android:layout_margin="3dp"
                     android:foreground="?android:attr/selectableItemBackground"
-                    app:cardBackgroundColor="#FFFFFF"
+                    app:cardBackgroundColor="#00FFFFFF"
                     app:cardCornerRadius="8dp"
-                    app:cardElevation="1dp">
+                    app:cardElevation="0dp">
 
                     <ImageView
                         android:layout_width="24dp"
@@ -220,7 +220,7 @@
                 </androidx.cardview.widget.CardView>
 
                 <TextView
-                    android:textColor="@color/white"
+                    android:textColor="@color/lighter_dark"
                     android:paddingStart="40dp"
                     android:layout_gravity="center_vertical"
                     android:textSize="18dp"

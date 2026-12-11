@@ -19,10 +19,11 @@
         app:tint="#636364" />
 
 
-    <LinearLayout
+    <androidx.cardview.widget.CardView
         android:layout_margin="2dp"
         android:background="@drawable/bg_menu_list_container"
         android:elevation="0dp"
+        app:cardCornerRadius="12dp"
         android:backgroundTint="#FFFFFF"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -67,7 +68,7 @@
                     android:layout_height="wrap_content"
                     android:layout_margin="4dp"
                     android:backgroundTint="@color/white"
-                    app:cardCornerRadius="11dp"
+                    app:cardCornerRadius="10dp"
                     app:cardElevation="0dp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -226,5 +227,5 @@
 
             </androidx.constraintlayout.widget.ConstraintLayout>
         </LinearLayout>
-</LinearLayout>
+</androidx.cardview.widget.CardView>
 </androidx.constraintlayout.widget.ConstraintLayout>
