@@ -11,7 +11,7 @@ import com.sprizen.uashoppingcenter.R
 
 class ProductImageAdapter(
     private val context: Context,
-    private val imagesList: MutableList<String>
+    private val imagesList: List<String>
 ) : RecyclerView.Adapter<ProductImageAdapter.ViewHolder>() {
 
     override fun onCreateViewHolder(
@@ -32,8 +32,12 @@ class ProductImageAdapter(
         holder: ViewHolder,
         position: Int
     ) {
+        val adapterPosition = holder.bindingAdapterPosition
+        if (adapterPosition == RecyclerView.NO_POSITION || adapterPosition !in imagesList.indices) {
+            return
+        }
         Glide.with(context)
-            .load(imagesList[position])
+            .load(imagesList[adapterPosition])
 
             .centerCrop()
             .into(holder.productImage)

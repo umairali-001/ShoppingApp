@@ -1336,6 +1336,8 @@ class AddProductActivity : AppCompatActivity() {
 
                 runOnUiThread {
 
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+
                     binding.btnNext.isEnabled =
                         true
 
@@ -1552,11 +1554,14 @@ class AddProductActivity : AppCompatActivity() {
 
             resetUploadButton()
 
-            Toast.makeText(
-                this,
-                "Firebase ID generation failed",
-                Toast.LENGTH_LONG
-            ).show()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                Toast.makeText(
+                    this,
+                    "Firebase ID generation failed",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
 
             return
         }
@@ -1620,6 +1625,8 @@ class AddProductActivity : AppCompatActivity() {
 
             .addOnSuccessListener {
 
+                if (isFinishing || isDestroyed) return@addOnSuccessListener
+
                 resetUploadButton()
 
 
@@ -1635,6 +1642,8 @@ class AddProductActivity : AppCompatActivity() {
             }
 
             .addOnFailureListener { e ->
+
+                if (isFinishing || isDestroyed) return@addOnFailureListener
 
                 resetUploadButton()
 
@@ -1655,11 +1664,12 @@ class AddProductActivity : AppCompatActivity() {
 
     private fun resetUploadButton() {
 
-        binding.btnNext.isEnabled =
-            true
-
-        binding.btnNext.text =
-            "Upload Product"
+        // Upload callbacks can arrive off the main thread.
+        runOnUiThread {
+            if (isFinishing || isDestroyed) return@runOnUiThread
+            binding.btnNext.isEnabled = true
+            binding.btnNext.text = "Upload Product"
+        }
     }
 
 

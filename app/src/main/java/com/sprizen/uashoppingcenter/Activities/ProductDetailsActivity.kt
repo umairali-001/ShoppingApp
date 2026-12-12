@@ -76,17 +76,24 @@ class ProductDetailsActivity : AppCompatActivity() {
         val productReference = FirebaseDatabase.getInstance().getReference("products").child(productId)
 
         productReference.get().addOnSuccessListener { snapshot ->
+            if (isFinishing || isDestroyed) return@addOnSuccessListener
             if (snapshot.exists()) {
-                product = snapshot.getValue(PRODUCT::class.java)
-                if (product != null) {
-                    displayProduct(product!!)
+                val loadedProduct = snapshot.getValue(PRODUCT::class.java)
+                if (loadedProduct != null) {
+                    product = loadedProduct
+                    displayProduct(loadedProduct)
+                } else {
+                    Toast.makeText(this, "Product data is unavailable", Toast.LENGTH_SHORT).show()
+                    finish()
                 }
             } else {
                 Toast.makeText(this, "Product not found", Toast.LENGTH_SHORT).show()
                 finish()
             }
         }.addOnFailureListener { error ->
+            if (isFinishing || isDestroyed) return@addOnFailureListener
             Toast.makeText(this, "Failed: ${error.message}", Toast.LENGTH_LONG).show()
+            finish()
         }
     }
 
@@ -116,7 +123,7 @@ class ProductDetailsActivity : AppCompatActivity() {
     private fun setupProductImages(images: List<String>) {
         val adapter = ProductImageAdapter(
             this@ProductDetailsActivity,
-            images as MutableList<String>
+            images
         )
 
         binding.productImageRecyclerView.layoutManager = LinearLayoutManager(

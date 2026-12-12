@@ -17,6 +17,7 @@ import com.bumptech.glide.Glide
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 import com.google.firebase.firestore.FirebaseFirestore
@@ -46,6 +47,8 @@ class ProfileFragment : Fragment() {
 
     private val client = OkHttpClient()
     private var userId = ""
+    private var userRef: DatabaseReference? = null
+    private var userListener: ValueEventListener? = null
 
     companion object {
         private const val TAG = "ProfileFragmentDebug"
@@ -107,10 +110,12 @@ class ProfileFragment : Fragment() {
 
         // 1. Load Name & Image from Realtime Database (`Users/{userId}`)
         // Agar node mojood nahi hoga toh error nahi dega, balki khali snapshot dega
-        val userRef = database.getReference("Users").child(userId)
-        userRef.addValueEventListener(object : ValueEventListener {
+        val ref = database.getReference("Users").child(userId)
+        userRef = ref
+        userListener?.let { ref.removeEventListener(it) }
+        val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                if (!isAdded) return
+                if (!isAdded || view == null) return
 
                 val name = snapshot.child("name").getValue(String::class.java)
                 val imageUrl = snapshot.child("profileImageUrl").getValue(String::class.java)
@@ -135,11 +140,14 @@ class ProfileFragment : Fragment() {
                     Log.e(TAG, "Database read failed: ${error.message}")
                 }
             }
-        })
+        }
+        userListener = listener
+        ref.addValueEventListener(listener)
 
         // 2. Load Email from Firestore
         firestore.collection("users").document(userId).get()
             .addOnSuccessListener { document ->
+                if (view == null) return@addOnSuccessListener
                 if (isAdded && document != null && document.exists()) {
                     val email = document.getString("email") ?: auth.currentUser?.email ?: ""
                     binding.tvProfileEmail.text = email
@@ -148,9 +156,16 @@ class ProfileFragment : Fragment() {
                 }
             }
             .addOnFailureListener {
-                if (isAdded) {
+                if (view != null && isAdded) {
                     binding.tvProfileEmail.text = auth.currentUser?.email ?: ""
                 }
             }
+    }
+
+    override fun onDestroyView() {
+        userListener?.let { listener -> userRef?.removeEventListener(listener) }
+        userListener = null
+        userRef = null
+        super.onDestroyView()
     }
 }

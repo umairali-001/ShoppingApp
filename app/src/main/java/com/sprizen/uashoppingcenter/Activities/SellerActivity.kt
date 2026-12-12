@@ -22,7 +22,6 @@ import com.sprizen.uashoppingcenter.databinding.ActivitySellerBinding
 class SellerActivity : AppCompatActivity() {
     lateinit var binding: ActivitySellerBinding
 
-    lateinit var fragmentList: MutableList<Fragment>
     lateinit var imageList : MutableList<ImageView>
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -275,52 +274,26 @@ class SellerActivity : AppCompatActivity() {
 
 
     fun setUpViewPager(){
-
-        fragmentList = ArrayList()
-
-        var firstFragment  = DashboardFragment()
-        var secondFragment =  ProductsFragment()
-        var thirdFragment  = OrderFragment()
-        var fourthFragment = EarningFragment()
-        var fifthFragment = MoreFragment()
-        fragmentList.add(firstFragment)
-        fragmentList.add(secondFragment)
-        fragmentList.add(thirdFragment)
-        fragmentList.add(fourthFragment)
-        fragmentList.add(fifthFragment)
-
-        var fragmentAdapter = FragmentAdapter(supportFragmentManager,lifecycle,fragmentList)
-
-        binding.viewPager.adapter=fragmentAdapter
-
-
-
-
-
+        binding.viewPager.adapter = FragmentAdapter(supportFragmentManager, lifecycle)
     }
 
-    class FragmentAdapter( fragmentManager: FragmentManager,lifecycle: Lifecycle,fragmentList :
-    MutableList<Fragment>) : FragmentStateAdapter(fragmentManager,lifecycle){
+    class FragmentAdapter(
+        fragmentManager: FragmentManager, lifecycle: Lifecycle
+    ) : FragmentStateAdapter(fragmentManager, lifecycle) {
 
-        var fragmentList : MutableList<Fragment>
-
-        init {
-            this.fragmentList = fragmentList
-        }
-
-
-
+        // FragmentStateAdapter must create a fresh fragment per position;
+        // returning pre-created instances breaks recreation/process death.
         override fun createFragment(position: Int): Fragment {
-           return fragmentList[position]
+            return when (position) {
+                0 -> DashboardFragment()
+                1 -> ProductsFragment()
+                2 -> OrderFragment()
+                3 -> EarningFragment()
+                else -> MoreFragment()
+            }
         }
 
-        override fun getItemCount(): Int {
-            return fragmentList.size
-
-        }
-
-
-
+        override fun getItemCount(): Int = 5
     }
 
 }

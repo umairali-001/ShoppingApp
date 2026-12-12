@@ -161,6 +161,9 @@ class CategoryFragment : Fragment() {
         FirebaseDatabase.getInstance().getReference("products")
             .addListenerForSingleValueEvent(object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
+                    // Ignore stale responses: the view may be gone, or the user
+                    // may already have selected a different category.
+                    if (view == null || selectedCategory.name != categoryName) return
                     currentProducts.clear()
                     for (child in snapshot.children) {
                         val product = child.getValue(PRODUCT::class.java)

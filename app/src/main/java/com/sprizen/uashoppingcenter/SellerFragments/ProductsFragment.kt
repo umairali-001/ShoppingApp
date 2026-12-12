@@ -15,6 +15,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.Query
 import com.google.firebase.database.ValueEventListener
 import com.sprizen.uashoppingcenter.Activities.AddProductActivity
 import com.sprizen.uashoppingcenter.Adapter.SellerProductAdapter
@@ -30,6 +31,8 @@ class ProductsFragment : Fragment() {
     private val allProductsList = ArrayList<SellerProduct>()
     private lateinit var adapter: SellerProductAdapter
     private var userId = ""
+    private var productsQuery: Query? = null
+    private var productsListener: ValueEventListener? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -60,11 +63,14 @@ class ProductsFragment : Fragment() {
     private fun loadSellerProducts() {
         if (userId.isEmpty()) return
 
-        database.getReference("products")
+        val query = database.getReference("products")
             .orderByChild("userId")
             .equalTo(userId)
-            .addValueEventListener(object : ValueEventListener {
+        productsQuery = query
+        productsListener?.let { query.removeEventListener(it) }
+        val listener = object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
+                    if (view == null) return
                     allProductsList.clear()
                     var inStockCount = 0
                     var outOfStockCount = 0
@@ -91,7 +97,16 @@ class ProductsFragment : Fragment() {
                         Toast.makeText(requireContext(), "Error: ${error.message}", Toast.LENGTH_SHORT).show()
                     }
                 }
-            })
+            }
+        productsListener = listener
+        query.addValueEventListener(listener)
+    }
+
+    override fun onDestroyView() {
+        productsListener?.let { listener -> productsQuery?.removeEventListener(listener) }
+        productsListener = null
+        productsQuery = null
+        super.onDestroyView()
     }
 
     private fun setupSearch() {

@@ -16,13 +16,12 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.google.android.material.button.MaterialButton
 import com.sprizen.uashoppingcenter.Activities.ProductDetailsActivity
 import com.sprizen.uashoppingcenter.DATA_CLASS.PRODUCT
-import com.sprizen.uashoppingcenter.Fragments.HomeFragment
 import com.sprizen.uashoppingcenter.R
 
 class AdapterFlashDeal(
     val context: Context,
     val itemList: MutableList<PRODUCT>,
-    var listener: HomeFragment
+    private val onBuyNowClick: (ImageView) -> Unit
 ) : RecyclerView.Adapter<AdapterFlashDeal.ViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -32,7 +31,7 @@ class AdapterFlashDeal(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val currentPosition = holder.bindingAdapterPosition
-        if (currentPosition == RecyclerView.NO_POSITION) return
+        if (currentPosition == RecyclerView.NO_POSITION || currentPosition !in itemList.indices) return
         val product = itemList[currentPosition]
 
         // Cloudinary image optimization
@@ -83,9 +82,9 @@ class AdapterFlashDeal(
             )
         }
 
-        // Buy Now Button Click Listener (Triggers HomeFragment Flying Animation)
+        // Buy Now Button Click Listener (Triggers the Home flying animation)
         holder.btnBuyNow.setOnClickListener {
-            listener.onButtonClick(holder.ivProductImage)
+            onBuyNowClick(holder.ivProductImage)
         }
     }
 

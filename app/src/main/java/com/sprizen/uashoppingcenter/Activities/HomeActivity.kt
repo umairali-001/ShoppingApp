@@ -30,7 +30,6 @@ import com.sprizen.uashoppingcenter.databinding.ActivityHomeBinding
 class HomeActivity : AppCompatActivity() {
     lateinit var binding: ActivityHomeBinding
 
-    lateinit var fragmentList: MutableList<Fragment>
     lateinit var imageList : MutableList<ImageView>
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -174,47 +173,24 @@ class HomeActivity : AppCompatActivity() {
 
 
     fun setUpViewPager() {
-        fragmentList = ArrayList()
-
-        var firstF = HomeFragment()
-        var secondF = CategoryFragment()
-        var thridF = CartFragment()
-        var fourthF = ProfileFragment()
-
-        fragmentList.add(firstF)
-        fragmentList.add(secondF)
-        fragmentList.add(thridF)
-        fragmentList.add(fourthF)
-
-
-        var fragmentAdapter = FragmentAdapter(supportFragmentManager, lifecycle, fragmentList)
-
-        binding.viewPager2.adapter = fragmentAdapter
-
-
+        binding.viewPager2.adapter = FragmentAdapter(supportFragmentManager, lifecycle)
     }
 
     class FragmentAdapter(
-        fragmentManager: FragmentManager, lifecycle: Lifecycle,
-        fragmentList:
-        MutableList<Fragment>,
+        fragmentManager: FragmentManager, lifecycle: Lifecycle
     ) : FragmentStateAdapter(fragmentManager, lifecycle) {
 
-        var fragmentList: MutableList<Fragment>
-
-        init {
-            this.fragmentList = fragmentList
-        }
-
+        // FragmentStateAdapter must create a fresh fragment per position;
+        // returning pre-created instances breaks recreation/process death.
         override fun createFragment(position: Int): Fragment {
-            return fragmentList[position]
-
+            return when (position) {
+                0 -> HomeFragment()
+                1 -> CategoryFragment()
+                2 -> CartFragment()
+                else -> ProfileFragment()
+            }
         }
 
-        override fun getItemCount(): Int {
-            return fragmentList.size
-        }
-
-
+        override fun getItemCount(): Int = 4
     }
 }

@@ -86,14 +86,19 @@ class ColorsAdapter(
 
         holder.itemView.setOnClickListener {
 
+            val clickedPosition = holder.bindingAdapterPosition
+            if (clickedPosition == RecyclerView.NO_POSITION || clickedPosition !in colors.indices) {
+                return@setOnClickListener
+            }
+
             val oldPosition = selectedPosition
 
-            selectedPosition = position
+            selectedPosition = clickedPosition
 
-            notifyItemChanged(oldPosition)
+            if (oldPosition in colors.indices) notifyItemChanged(oldPosition)
             notifyItemChanged(selectedPosition)
 
-            onColorSelected(colorName)
+            onColorSelected(colors[clickedPosition])
         }
     }
 

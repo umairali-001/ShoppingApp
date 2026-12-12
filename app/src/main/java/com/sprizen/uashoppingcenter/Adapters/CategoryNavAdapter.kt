@@ -52,11 +52,15 @@ class CategoryNavAdapter(
         }
 
         holder.itemView.setOnClickListener {
+            val clickedPosition = holder.bindingAdapterPosition
+            if (clickedPosition == RecyclerView.NO_POSITION || clickedPosition !in categories.indices) {
+                return@setOnClickListener
+            }
             val prevPos = selectedPosition
-            selectedPosition = holder.bindingAdapterPosition
-            notifyItemChanged(prevPos)
+            selectedPosition = clickedPosition
+            if (prevPos in categories.indices) notifyItemChanged(prevPos)
             notifyItemChanged(selectedPosition)
-            onCategorySelected(item)
+            onCategorySelected(categories[clickedPosition])
         }
     }
 

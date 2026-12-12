@@ -20,7 +20,6 @@ import com.sprizen.uashoppingcenter.Adapters.ResecntSearhesAdapter
 import com.sprizen.uashoppingcenter.DATA_CLASS.PRODUCT
 import com.sprizen.uashoppingcenter.DATA_CLASS.SEARCH
 import com.sprizen.uashoppingcenter.DataBase
-import com.sprizen.uashoppingcenter.Fragments.HomeFragment
 import com.sprizen.uashoppingcenter.R
 import com.sprizen.uashoppingcenter.databinding.ActivityExploreBinding
 
@@ -63,9 +62,12 @@ class ExploreActivity : AppCompatActivity(),
         // Show maximum 10 unique searches
         optimizeSearchList = searchesList.take(10).toMutableList()
 
-        adapterItem = AdapterItem(this@ExploreActivity, displayedProductList, HomeFragment())
+        // Explore has no cart-icon fly animation target, so the add-to-cart
+        // callback is a no-op here; AdapterItem still updates its button state.
+        adapterItem = AdapterItem(this@ExploreActivity, displayedProductList) { }
 
-        rececntSearhesAdapter = ResecntSearhesAdapter(this@ExploreActivity, optimizeSearchList)
+        rececntSearhesAdapter =
+            ResecntSearhesAdapter(this@ExploreActivity, optimizeSearchList, this@ExploreActivity)
 
         binding.recentSearchesRecyclerView.adapter = rececntSearhesAdapter
 
@@ -129,7 +131,8 @@ class ExploreActivity : AppCompatActivity(),
 
             rececntSearhesAdapter = ResecntSearhesAdapter(
                 this@ExploreActivity,
-                optimizeSearchList
+                optimizeSearchList,
+                this@ExploreActivity
             )
             binding.recentSearchesRecyclerView.adapter = rececntSearhesAdapter
         }

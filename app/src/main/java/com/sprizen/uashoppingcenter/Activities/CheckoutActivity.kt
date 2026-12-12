@@ -116,6 +116,7 @@ class CheckoutActivity : AppCompatActivity() {
 
             for (cartItemId in uniqueCartProductIds) {
                 productsRef.child(cartItemId).get().addOnSuccessListener { snap ->
+                    if (isFinishing || isDestroyed) return@addOnSuccessListener
                     val prod = snap.getValue(PRODUCT::class.java)
                     if (prod != null) {
                         val sellingPrice = prod.productPriceSelling.toDouble() ?: 0.0
@@ -138,6 +139,7 @@ class CheckoutActivity : AppCompatActivity() {
                         calculateAndDisplaySummary()
                     }
                 }.addOnFailureListener {
+                    if (isFinishing || isDestroyed) return@addOnFailureListener
                     pendingLoads--
                     if (pendingLoads <= 0) {
                         calculateAndDisplaySummary()
@@ -331,6 +333,7 @@ class CheckoutActivity : AppCompatActivity() {
 
         val ordersRef = FirebaseDatabase.getInstance().getReference("orders")
         ordersRef.child(orderId).setValue(order).addOnCompleteListener { task ->
+            if (isFinishing || isDestroyed) return@addOnCompleteListener
             binding.loadingOverlay.visibility = View.GONE
             if (task.isSuccessful) {
                 showSuccessDialog(order)

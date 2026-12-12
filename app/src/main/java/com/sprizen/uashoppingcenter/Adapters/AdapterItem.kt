@@ -8,41 +8,28 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.cardview.widget.CardView
 import androidx.core.content.ContextCompat
-import androidx.core.view.get
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.sprizen.uashoppingcenter.Activities.ProductDetailsActivity
 import com.sprizen.uashoppingcenter.DATA_CLASS.CartSQ
 import com.sprizen.uashoppingcenter.DATA_CLASS.PRODUCT
 import com.sprizen.uashoppingcenter.DataBase
-import com.sprizen.uashoppingcenter.Fragments.HomeFragment
 import com.sprizen.uashoppingcenter.R
-import com.sprizen.uashoppingcenter.databinding.CartAdapterBinding
 
-class AdapterItem(context: Context, itemList: MutableList<PRODUCT>, var listener: HomeFragment) : RecyclerView.Adapter<AdapterItem.ViewHolder>() {
+class AdapterItem(
+    private val context: Context,
+    private val itemList: MutableList<PRODUCT>,
+    private val onAddToCartClick: (ImageView) -> Unit
+) : RecyclerView.Adapter<AdapterItem.ViewHolder>() {
 
-    var context : Context
-    var itemList : MutableList<PRODUCT>
-    lateinit var dataBase: DataBase
+    private val dataBase: DataBase = DataBase(context)
 
     var productCarted = mutableListOf<CartSQ>()
-
-
-
-    init {
-        this.context = context
-        this.itemList = itemList
-        dataBase = DataBase(context)
-
-
-    }
 
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int):ViewHolder {
@@ -52,8 +39,11 @@ class AdapterItem(context: Context, itemList: MutableList<PRODUCT>, var listener
 
     override fun onBindViewHolder(binding: ViewHolder, position: Int) {
 
-        var position = binding.bindingAdapterPosition
-        val product = itemList[position]
+        val adapterPosition = binding.bindingAdapterPosition
+        if (adapterPosition == RecyclerView.NO_POSITION || adapterPosition !in itemList.indices) {
+            return
+        }
+        val product = itemList[adapterPosition]
 
         // First Cloudinary image
         val imageUrl = product.imagesUrls.firstOrNull()
@@ -103,7 +93,15 @@ class AdapterItem(context: Context, itemList: MutableList<PRODUCT>, var listener
             )
         }
 
-        // Favorite Button Logic
+        // Favorite Button Logic. Reset recycled state first so a reused
+        // ViewHolder never shows the previous product's favorite styling.
+        binding.favBg.setBackgroundDrawable(
+            ContextCompat.getDrawable(
+                context,
+                R.drawable.bg_profile_body_curve
+            )
+        )
+        binding.favBtn.imageTintList = ColorStateList.valueOf(Color.parseColor("#767B81"))
         var isColorChange = false
         binding.favBtn.setOnClickListener {
             if (isColorChange) {
@@ -130,7 +128,7 @@ class AdapterItem(context: Context, itemList: MutableList<PRODUCT>, var listener
         //Check product Carted or not
         productCarted = dataBase.getCatProduct()
 
-        if(productCarted.any{it.productId==itemList[position].productId}){
+        if(productCarted.any{it.productId==product.productId}){
             binding.addToCatBtn.isEnabled = false
 
             binding.addToCatBtn.setBackgroundDrawable(
@@ -151,6 +149,10 @@ class AdapterItem(context: Context, itemList: MutableList<PRODUCT>, var listener
                     R.drawable.bg_button_rectangle
                 )
             )
+            // Reset recycled "Cart Added" styling for products not in the cart.
+            binding.cartBtnText.setTextColor(Color.WHITE)
+            binding.cartBtnImage.imageTintList = ColorStateList.valueOf(Color.WHITE)
+            binding.cartBtnText.setText("Add to Cart")
         }
 
 
@@ -160,7 +162,7 @@ class AdapterItem(context: Context, itemList: MutableList<PRODUCT>, var listener
         //Cart Button Logic
         binding.addToCatBtn.setOnClickListener{
 
-            listener.onButtonClick(binding.imageUrl)
+            onAddToCartClick(binding.imageUrl)
 
 
             var result = dataBase.insertCartProduct(product.productId)
@@ -180,14 +182,6 @@ class AdapterItem(context: Context, itemList: MutableList<PRODUCT>, var listener
 
         }
     }
-
-
-    interface OnButtonClickListener {
-        fun onButtonClick(imageView: ImageView)
-
-    }
-
-
 
 
     override fun getItemCount(): Int {

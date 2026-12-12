@@ -15,6 +15,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.Query
 import com.google.firebase.database.ValueEventListener
 import com.sprizen.uashoppingcenter.Adapters.OrderAdapter
 import com.sprizen.uashoppingcenter.DATA_CLASS.Order
@@ -30,6 +31,8 @@ class MyOrdersActivity : AppCompatActivity() {
     private lateinit var orderAdapter: OrderAdapter
 
     private var filterStatus = "ALL"
+    private var ordersQuery: Query? = null
+    private var ordersListener: ValueEventListener? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,11 +83,13 @@ class MyOrdersActivity : AppCompatActivity() {
         val userId = currentUser.uid
         binding.progressBar?.visibility = View.VISIBLE
 
-        database.getReference("orders")
+        val query = database.getReference("orders")
             .orderByChild("userId")
             .equalTo(userId)
-            .addValueEventListener(object : ValueEventListener {
+        ordersQuery = query
+        val listener = object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
+                    if (isFinishing || isDestroyed) return
                     binding.progressBar?.visibility = View.GONE
                     orderList.clear()
 
@@ -128,10 +133,20 @@ class MyOrdersActivity : AppCompatActivity() {
                 }
 
                 override fun onCancelled(error: DatabaseError) {
+                    if (isFinishing || isDestroyed) return
                     binding.progressBar?.visibility = View.GONE
                     Toast.makeText(this@MyOrdersActivity, "Failed to load orders: ${error.message}", Toast.LENGTH_SHORT).show()
                 }
-            })
+            }
+        ordersListener = listener
+        query.addValueEventListener(listener)
+    }
+
+    override fun onDestroy() {
+        ordersListener?.let { listener -> ordersQuery?.removeEventListener(listener) }
+        ordersListener = null
+        ordersQuery = null
+        super.onDestroy()
     }
     private fun showOrderDetailsDialog(order: Order) {
         val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(this)

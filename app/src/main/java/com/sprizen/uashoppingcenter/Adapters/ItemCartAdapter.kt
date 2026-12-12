@@ -42,7 +42,7 @@ class ItemCartAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val currentPosition = holder.bindingAdapterPosition
-        if (currentPosition == RecyclerView.NO_POSITION) return
+        if (currentPosition == RecyclerView.NO_POSITION || currentPosition !in itemList.indices) return
 
         val product = itemList[currentPosition]
         val productId = product.productId
@@ -104,7 +104,10 @@ class ItemCartAdapter(
         }
 
         holder.deleteBtn.setOnClickListener {
-            deleteDialog(currentPosition)
+            val clickPosition = holder.bindingAdapterPosition
+            if (clickPosition != RecyclerView.NO_POSITION && clickPosition in itemList.indices) {
+                deleteDialog(clickPosition)
+            }
         }
     }
 
@@ -168,6 +171,10 @@ class ItemCartAdapter(
 
     @SuppressLint("MissingInflatedId")
     private fun deleteDialog(position: Int) {
+        if (position !in itemList.indices) return
+        // Resolve by product ID at confirm time; the list may change while
+        // the dialog is open, so the captured position can go stale.
+        val productIdToDelete = itemList[position].productId
         val builder = AlertDialog.Builder(context)
         val layout = LayoutInflater.from(context).inflate(R.layout.dialog_delete_product, null)
         builder.setView(layout)
@@ -183,22 +190,22 @@ class ItemCartAdapter(
         }
 
         deleteBtn.setOnClickListener {
-            try {
-                val product = itemList[position]
-                selectedProducts.remove(product.productId)
-                productQuantities.remove(product.productId)
-
-                dataBase.deleteProduct(product.productId)
-                itemList.removeAt(position)
-
-                notifyItemRemoved(position)
-                notifyItemRangeChanged(position, itemList.size)
-                recalculateTotal()
-
+            val currentIndex = itemList.indexOfFirst { it.productId == productIdToDelete }
+            if (currentIndex == -1) {
                 dialog.dismiss()
-            } catch (e: Exception) {
-                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
+            selectedProducts.remove(productIdToDelete)
+            productQuantities.remove(productIdToDelete)
+
+            dataBase.deleteProduct(productIdToDelete)
+            itemList.removeAt(currentIndex)
+
+            notifyItemRemoved(currentIndex)
+            notifyItemRangeChanged(currentIndex, itemList.size)
+            recalculateTotal()
+
+            dialog.dismiss()
         }
     }
 }

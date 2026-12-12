@@ -8,19 +8,17 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
-import android.view.animation.Animation
-import android.view.animation.AnimationUtils
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.viewpager2.widget.ViewPager2
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 import com.sprizen.uashoppingcenter.Activities.ExploreActivity
@@ -30,15 +28,17 @@ import com.sprizen.uashoppingcenter.Adapters.SliderAdapter
 import com.sprizen.uashoppingcenter.DATA_CLASS.PRODUCT
 import com.sprizen.uashoppingcenter.R
 import com.sprizen.uashoppingcenter.databinding.FragmentHomeBinding
-import kotlinx.coroutines.delay
 
-class HomeFragment : Fragment(R.layout.fragment_home), AdapterItem.OnButtonClickListener {
+class HomeFragment : Fragment(R.layout.fragment_home) {
     lateinit var itemList: MutableList<PRODUCT>
     lateinit var adapterItem: AdapterItem
 
     lateinit var binding: FragmentHomeBinding
 
     lateinit var adapterFlashDeal: AdapterFlashDeal
+
+    private var productsRef: DatabaseReference? = null
+    private var productsListener: ValueEventListener? = null
 
     // ==========================================
     // SLIDER
@@ -58,6 +58,7 @@ class HomeFragment : Fragment(R.layout.fragment_home), AdapterItem.OnButtonClick
     private val sliderRunnable = object : Runnable {
         override fun run() {
 
+            if (view == null) return
             if (sliderImages.isNotEmpty()) {
                 currentSliderPosition++
                 binding.viewPager.setCurrentItem(currentSliderPosition, true)
@@ -71,7 +72,6 @@ class HomeFragment : Fragment(R.layout.fragment_home), AdapterItem.OnButtonClick
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        super.onCreate(savedInstanceState)
         binding = FragmentHomeBinding.inflate(layoutInflater)
 
         initializeEveryThing()
@@ -97,8 +97,12 @@ class HomeFragment : Fragment(R.layout.fragment_home), AdapterItem.OnButtonClick
         // ADAPTER
         // ==========================================
 
-        adapterItem = AdapterItem(requireContext(), itemList,this@HomeFragment)
-        adapterFlashDeal = AdapterFlashDeal(requireContext(),itemList, this@HomeFragment)
+        adapterItem = AdapterItem(requireContext(), itemList) { imageView ->
+            onButtonClick(imageView)
+        }
+        adapterFlashDeal = AdapterFlashDeal(requireContext(), itemList) { imageView ->
+            onButtonClick(imageView)
+        }
 
 
 
@@ -176,9 +180,14 @@ class HomeFragment : Fragment(R.layout.fragment_home), AdapterItem.OnButtonClick
 
     fun getProductsFromFirebase() {
         val database = FirebaseDatabase.getInstance().getReference("products")
+        productsRef = database
 
-        database.addValueEventListener(object : ValueEventListener {
+        // Remove any previous listener so view recreation cannot stack duplicates.
+        productsListener?.let { database.removeEventListener(it) }
+
+        val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
+                if (view == null) return
                 itemList.clear()
 
                 for (child in snapshot.children) {
@@ -198,9 +207,12 @@ class HomeFragment : Fragment(R.layout.fragment_home), AdapterItem.OnButtonClick
             }
 
             override fun onCancelled(error: DatabaseError) {
+                if (!isAdded) return
                 Toast.makeText(requireContext(), "Firebase Error: ${error.message}", Toast.LENGTH_LONG).show()
             }
-        })
+        }
+        productsListener = listener
+        database.addValueEventListener(listener)
     }
 
 
@@ -405,14 +417,18 @@ class HomeFragment : Fragment(R.layout.fragment_home), AdapterItem.OnButtonClick
     override fun onDestroyView() {
 
         stopAutoSlider()
+        productsListener?.let { listener -> productsRef?.removeEventListener(listener) }
+        productsListener = null
+        productsRef = null
 
         super.onDestroyView()
     }
 
-    override fun onButtonClick(imageView: ImageView) {
+    fun onButtonClick(imageView: ImageView) {
+        if (!isAdded) return
 
         val iconCart =
-            requireActivity().findViewById<ImageView>(R.id.favBT)
+            requireActivity().findViewById<ImageView>(R.id.favBT) ?: return
 
         animateAddToCart(
             productImage = imageView,
@@ -425,7 +441,7 @@ class HomeFragment : Fragment(R.layout.fragment_home), AdapterItem.OnButtonClick
         cartIcon: ImageView
     ) {
         val root =
-            requireActivity().findViewById<FrameLayout>(R.id.frameLayout)
+            requireActivity().findViewById<FrameLayout>(R.id.frameLayout) ?: return
 
         val startLocation = IntArray(2)
         val endLocation = IntArray(2)
